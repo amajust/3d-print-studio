@@ -15,6 +15,7 @@ rails on the base and matching grooves in the lid.
 | `stack.stl` | Two boxes stacked (demo) |
 | `lib.scad` | Parametric geometry (dimensions, cable exit, rails, lid groove) |
 | `box.scad`, `lid.scad`, `model.scad`, `stack.scad`, `cutaway.scad` | OpenSCAD entry points |
+| `parametric.scad` | Self-contained OpenSCAD Customizer file for browser (openscad.app / Printables / MakerWorld) |
 | `variants/fixed-220x100x60/` | Example resized variant: cavity 220×100×60, `stack_mode="fixed"` (universal rails), STL + previews + notes |
 | `slice/final-v13-clear/` | **Recommended:** clear PETG slice project (`wiiu-box-v13-clear-petg_project.3mf`) + previews |
 | `slice/final-v13/` | Standard PETG slice project |
@@ -33,6 +34,22 @@ rails on the base and matching grooves in the lid.
   clearance, 3.6 mm deep).
 - Lid lip friction-fit clearance 0.25 mm/side; PETG snap-fit reference 0.22 mm.
 - No logo/label on the box.
+
+## Browser parametric (no install)
+
+Open the self-contained parametrik model directly from this public GitHub repo in
+OpenSCAD WASM in the browser:
+
+**https://openscad.app/#/gh/amajust/3d-print-studio/wiiu-adapter-box/parametric.scad**
+
+Sliders/dropdowns: `cav_l`, `cav_w`, `cav_h`, `stack_mode` (`adaptive`/`fixed`),
+and `part` (`box` / `lid` / `model` / `stack`). Export STL straight from the browser.
+Example with values pre-filled:
+`https://openscad.app/#/gh/amajust/3d-print-studio/wiiu-adapter-box/parametric.scad?cav_l=220&cav_w=100&cav_h=60&stack_mode=fixed&part=box`
+
+`parametric.scad` is self-contained, so the same file can also be uploaded to the
+Printables / MakerWorld Parametric Model Maker or Thingiverse Customizer to enable
+their native browser "Customize" button.
 
 ## Parametric resize
 
