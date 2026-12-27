@@ -15,6 +15,7 @@ rails on the base and matching grooves in the lid.
 | `stack.stl` | Two boxes stacked (demo) |
 | `lib.scad` | Parametric geometry (dimensions, cable exit, rails, lid groove) |
 | `box.scad`, `lid.scad`, `model.scad`, `stack.scad`, `cutaway.scad` | OpenSCAD entry points |
+| `variants/fixed-220x100x60/` | Example resized variant: cavity 220×100×60, `stack_mode="fixed"` (universal rails), STL + previews + notes |
 | `slice/final-v13-clear/` | **Recommended:** clear PETG slice project (`wiiu-box-v13-clear-petg_project.3mf`) + previews |
 | `slice/final-v13/` | Standard PETG slice project |
 | `slice/process-transparent.json`, `slice/filament-transparent.json` | Transparent PETG recipe profiles |
