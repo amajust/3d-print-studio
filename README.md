@@ -4,17 +4,40 @@ Parametric OpenSCAD models designed for support-free FDM printing, sliced for
 **Anycubic Kobra S1 (0.4 mm hardened steel nozzle) + ACE Pro** with
 **AnycubicSlicerNext**.
 
+## Repository layout
+
+**One top-level folder per model.** Each model folder is self-contained: OpenSCAD
+source, print-ready STL, preview images, and (if sliced) its `slice/` profiles
+and `.3mf` project.
+
+```
+wiiu-adapter-box/    Stackable enclosure for the Nintendo Wii U AC adapter
+toothbrush-holder/   Wall-mounted toothbrush + toothpaste holder
+test_bracket/        Small test bracket for the render → slice workflow
+scripts/             Shared render helper (render_3d.sh)
+```
+
+### Adding a new model
+
+1. Create a new folder at the repo root named after the model, e.g. `cable-clip/`.
+2. Add `model.scad` (put shared geometry/parameters in the same folder, e.g.
+   `lib.scad`) and render it:
+   ```bash
+   ./scripts/render_3d.sh cable-clip/model.scad
+   ```
+   This produces `cable-clip/model.stl` + `model_iso.png`, `model_top.png`,
+   `model_front.png`.
+3. If you slice it, keep the profiles/project in `cable-clip/slice/`
+   (G-code is git-ignored).
+4. Add a row for it in the table below and a short `cable-clip/README.md`.
+
 ## Models
 
-| Model | Description | Recommended print |
+| Folder | Description | Recommended print |
 |---|---|---|
-| [`models/wiiu-adapter-box`](models/wiiu-adapter-box) | Stackable enclosure for the Nintendo Wii U AC adapter (WUP-002, brick ~170×66×40 mm). Round Ø26 cable exit in the end wall + connecting 40×16 mm floor slot so the fixed Type-C plug (35.3×13.7 mm, pins down) slides straight out. Three trapezoidal stacking rails on the base + matching grooves in the lid. No logo/label. | **PETG (clear/translucent)**, no supports. See [`slice/final-v13-clear/`](models/wiiu-adapter-box/slice/final-v13-clear) — box + lid on one plate, 203 layers, ~206.9 g, ~9h21m |
-| [`models/toothbrush-holder`](models/toothbrush-holder) | Wall-mounted toothbrush + toothpaste holder, adhesive mount (no screws): 3 brush slots with drains + half-pipe toothpaste cradle. | **PETG**, no supports, 0.28 mm, 3 walls, 20% gyroid, 248 °C. ~125 g, ~4h17m |
-| [`models/test_bracket`](models/test_bracket) | Small test bracket used to validate the render → slice workflow. | PLA/PETG test print |
-
-Source files are `lib.scad` / `*.scad`; print-ready parts are the `*.stl` files
-in each model folder (`box.stl`, `lid.stl`, etc.). Slicer projects (`.3mf`,
-without G-code) and print profiles (`*.json`) live in each `slice/` folder.
+| [`wiiu-adapter-box/`](wiiu-adapter-box) | Stackable enclosure for the Nintendo Wii U AC adapter (WUP-002, brick ~170×66×40 mm). Round Ø26 cable exit in the end wall + connecting 40×16 mm floor slot so the fixed Type-C plug (35.3×13.7 mm, pins down) slides straight out. Three trapezoidal stacking rails on the base + matching grooves in the lid. No logo/label. | **PETG (clear/translucent)**, no supports. See [`wiiu-adapter-box/slice/final-v13-clear/`](wiiu-adapter-box/slice/final-v13-clear) — box + lid on one plate, 203 layers, ~206.9 g, ~9h21m |
+| [`toothbrush-holder/`](toothbrush-holder) | Wall-mounted toothbrush + toothpaste holder, adhesive mount (no screws): 3 brush slots with drains + half-pipe toothpaste cradle. | **PETG**, no supports, 0.28 mm, 3 walls, 20% gyroid, 248 °C. ~125 g, ~4h17m |
+| [`test_bracket/`](test_bracket) | Small test bracket used to validate the render → slice workflow. | PLA/PETG test print |
 
 ## Print settings — clear / translucent PETG (Kobra S1)
 
@@ -34,11 +57,11 @@ Used for `wiiu-adapter-box/slice/final-v13-clear/wiiu-box-v13-clear-petg_project
 ## Rendering (OpenSCAD)
 
 ```bash
-./scripts/render_3d.sh models/<name>/model.scad
+./scripts/render_3d.sh <model-folder>/model.scad
 ```
 
 Uses `openscad --backend=manifold --render` to export `model.stl` plus
-multi-angle preview PNGs.
+multi-angle preview PNGs next to the `.scad` file.
 
 ## License
 

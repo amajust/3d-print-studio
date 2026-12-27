@@ -10,6 +10,6 @@ Tugasmu:
 2. Pastikan output OpenSCAD menunjukkan `Status: NoError` dan file `.stl` + `.png` terbentuk dengan ukuran > 0.
 3. Jika ada error syntax/manifold, laporkan baris errornya dengan jelas untuk diperbaiki oleh `@cad-engineer`.
 4. Sertakan gambar preview dan file STL di balasan menggunakan path relatif agar bot Telegram mengirimkannya langsung:
-   - `![ISO Preview](./models/<nama>/<nama>_iso.png)`
-   - `![Top Preview](./models/<nama>/<nama>_top.png)`
-   - `[Download STL](./models/<nama>/<nama>.stl)`
+   - `![ISO Preview](./<nama-model>/model_iso.png)`
+   - `![Top Preview](./<nama-model>/model_top.png)`
+   - `[Download STL](./<nama-model>/model.stl)`

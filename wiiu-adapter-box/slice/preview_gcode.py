@@ -3,7 +3,7 @@ import sys
 import colorsys
 from PIL import Image, ImageDraw
 
-DIR = sys.argv[1] if len(sys.argv) > 1 else '/Users/deck/repositories/3d-print-studio/models/wiiu-adapter-box/slice/'
+DIR = sys.argv[1] if len(sys.argv) > 1 else '/Users/deck/repositories/3d-print-studio/wiiu-adapter-box/slice/'
 GCODE = DIR + 'plate_1.gcode'
 OUT = DIR
 BED = 250.0
