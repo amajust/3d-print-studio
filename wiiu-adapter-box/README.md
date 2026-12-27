@@ -44,25 +44,38 @@ cav_h = 50;    // tinggi dalam (Z)
 ```
 
 Changing them automatically updates the outer shell, lid plate + lip, lid grooves,
-rail length/positions (3 rails), vents, floor cable slots, and stacked height —
-so the box stays **stackable with another copy of the same variant**.
+rail length/positions (3 rails), vents, floor cable slots, and stacked height.
+
+**Two stacking modes** (`stack_mode` in `lib.scad`):
+
+| Mode | Rail/groove layout | Cross-size stacking | Requirements |
+|---|---|---|---|
+| `"adaptive"` (default) | Derived from `cav_l`/`cav_w`: outer rails stay 1 mm from the outer wall, rails lengthen with the box | Only identical variants guaranteed | `cav_l >= 120`, `cav_w >= 68` |
+| `"fixed"` | Universal constant layout: rail y = −30/0/+30, outer rail 178 mm, center rail 105 mm, lid groove 178.4 mm, lid vent 100 mm at y=±15 | Yes — any fixed-mode box can sit on any fixed-mode lid if the footprint fits (smaller box on larger lid is ideal; larger box overhangs) | `cav_l >= 180`, `cav_w >= 75` |
 
 Edit the values at the top of `lib.scad`, or override them from the command line:
 
 ```bash
-# contoh: diperpanjang 40 mm
+# contoh: diperpanjang 40 mm (adaptive)
 openscad --backend=manifold -D cav_l=220 -o box.stl box.scad
 openscad --backend=manifold -D cav_l=220 -o lid.stl lid.scad
 
-# contoh: diperlebar 25 mm + lebih tinggi 10 mm
+# contoh: diperlebar 25 mm + lebih tinggi 10 mm (adaptive)
 openscad --backend=manifold -D cav_w=100 -D cav_h=60 -o box.stl box.scad
 openscad --backend=manifold -D cav_w=100 -D cav_h=60 -o lid.stl lid.scad
+
+# contoh: varian besar dengan rail universal (bisa stack dengan varian fixed lain)
+openscad --backend=manifold -D 'stack_mode="fixed"' -D cav_l=220 -D cav_w=100 -o box.stl box.scad
+openscad --backend=manifold -D 'stack_mode="fixed"' -D cav_l=220 -D cav_w=100 -o lid.stl lid.scad
 ```
 
 Notes:
-- Valid range: `cav_l >= 120`, `cav_w >= 68`, `cav_h >= 40` (checked by `assert`).
-- Different-size variants are separate designs: stack only identical variants
-  (rail/groove positions are derived from width, rail length from length).
+- Valid range (adaptive): `cav_l >= 120`, `cav_w >= 68`, `cav_h >= 40` (checked by `assert`);
+  fixed mode needs `cav_l >= 180`, `cav_w >= 75` so the universal rails stay inside the box.
+- `fixed` only freezes the stacking pattern; shell, lid plate, lip, side vents and
+  cable exit still follow `cav_l`/`cav_w`/`cav_h`.
+- Default render (`stack_mode="adaptive"`, 180×75×50) is byte-identical to the
+  original shipped `box.stl` / `lid.stl`.
 - Bed limit: footprint grows with cavity; lid plate = `(cav_l + 4*wall) × (cav_w + 4*wall)`
   (default 190 × 85 mm). Keep both parts within the 250 × 250 mm bed.
 - After resizing, re-slice for the new footprint (weight/time changes with size).

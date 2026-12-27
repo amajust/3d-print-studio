@@ -3,11 +3,20 @@
 // PARAMETRIK: ubah nilai di bagian "Primary" di bawah, atau override dari CLI:
 //   openscad --backend=manifold -D cav_l=220 -D cav_w=95 -D cav_h=60 -o box.stl box.scad
 // Semua turunan (shell, lid, lip, rail, groove, ventilasi, slot kabel) ikut menyesuaikan.
+//
+// Mode stacking:
+//   stack_mode = "adaptive" -> rail/groove ikut ukuran (default; hanya varian sama yang stack)
+//   stack_mode = "fixed"    -> rail/groove posisi tetap universal (semua varian bisa saling stack,
+//                              butuh cav_l >= 180 dan cav_w >= 75)
+//   CLI: openscad -D 'stack_mode="fixed"' -D cav_l=220 -D cav_w=100 -o box.stl box.scad
 
 // ---- Primary: rongga dalam (mm) ----
 cav_l = 180;   // panjang dalam (X)
 cav_w = 75;    // lebar dalam (Y)
 cav_h = 50;    // tinggi dalam (Z)
+
+// ---- Stacking mode ----
+stack_mode = "adaptive";   // "adaptive" (ikut ukuran) atau "fixed" (layout universal)
 
 // ---- Shell ----
 wall = 2.5;
@@ -23,15 +32,22 @@ cable_d = 26;       // round hole in end wall, tangent to floor
 floor_slot_x = 40;  // along box length: plug long side 35.3 + clearance
 floor_slot_y = 16;  // across box width: plug THICKNESS 13.7 + clearance
 
-// ---- Stacking rails (3 rails; posisi & panjang diturunkan dari ukuran box) ----
-rail_margin_x = 3.5;    // inset ujung rail dari dinding luar (tiap sisi)
+// ---- Stacking rails (3 rails; posisi & panjang mengikuti stack_mode) ----
+rail_margin_x = 3.5;    // inset ujung rail dari dinding luar (adaptive)
 rail_h = 3;
 rail_top_w = 18;
 rail_bot_w = 15;
-rail_edge_gap = 1;      // jarak tepi atas rail luar ke dinding luar
+rail_edge_gap = 1;      // jarak tepi atas rail luar ke dinding luar (adaptive)
 stack_clear = 0.4;      // total clearance lebar groove terhadap rail_top_w
 stack_end_clear = 0.2;  // total clearance panjang groove terhadap rail_len
 groove_depth = 3.6;     // rail_h + 0.6 vertical clearance
+
+// Layout universal untuk stack_mode="fixed" (sama dengan default std 180x75):
+// rail y = -30/0/+30, rail luar panjang 178, rail tengah 105, vent lid 100.
+fixed_rail_outer_y = 30;
+fixed_rail_len = 178;
+fixed_center_rail_len = 105;
+fixed_lid_vent_len = 100;
 
 // ---- Lid ----
 lid_t = 6;
@@ -55,17 +71,18 @@ box_h = cav_h + floor_t;
 plate_l = out_l + 2 * wall;
 plate_w = out_w + 2 * wall;
 
-rail_len = out_l - 2 * rail_margin_x;
-rail_outer_y = out_w / 2 - rail_top_w / 2 - rail_edge_gap;
+rail_len = stack_mode == "fixed" ? fixed_rail_len : out_l - 2 * rail_margin_x;
+rail_outer_y = stack_mode == "fixed" ? fixed_rail_outer_y
+                                    : out_w / 2 - rail_top_w / 2 - rail_edge_gap;
 rail_y = [-rail_outer_y, 0, rail_outer_y];
-center_rail_len = out_l - 2 * floor_slot_x;
+center_rail_len = stack_mode == "fixed" ? fixed_center_rail_len : out_l - 2 * floor_slot_x;
 
 vent_span = out_l - 2 * vent_end_margin;
 vent_n = max(1, floor(vent_span / vent_pitch + 1e-9) + 1);
 vent_xs = [for (i = [0 : vent_n - 1]) vent_n == 1 ? 0 : -vent_span / 2 + i * vent_span / (vent_n - 1)];
 vent_z = vent_z_base + (cav_h - 50) / 2;
 
-lid_vent_len = max(20, out_l - 2 * lid_vent_end_margin);
+lid_vent_len = stack_mode == "fixed" ? fixed_lid_vent_len : max(20, out_l - 2 * lid_vent_end_margin);
 lid_vent_ys = [-rail_outer_y / 2, rail_outer_y / 2];
 
 // Guardrails: batas aman agar 3 rail, groove, ventilasi, dan slot kabel tetap valid.
@@ -73,6 +90,9 @@ assert(cav_w >= 68, "cav_w terlalu kecil: minimal 68 mm (3 rail + vent lid muat)
 assert(cav_l >= 120, "cav_l terlalu pendek: minimal 120 mm (slot kabel + rail tengah)");
 assert(cav_h >= 40, "cav_h terlalu rendah: minimal 40 mm (vent samping 30 mm muat)");
 assert(groove_depth > rail_h, "groove_depth harus lebih besar dari rail_h");
+assert(stack_mode == "adaptive" || stack_mode == "fixed", "stack_mode harus adaptive atau fixed");
+assert(stack_mode != "fixed" || (cav_l >= 180 && cav_w >= 75),
+       "stack_mode fixed butuh cav_l minimal 180 dan cav_w minimal 75 (layout rail universal muat di dalam box)");
 
 module rrect(l, w, h, r) {
     hull()
