@@ -1,0 +1,17 @@
+{
+  "filament_settings_id": [
+    "Anycubic PETG @Anycubic Kobra S1 0.4 nozzle - Calibrate"
+  ],
+  "from": "User",
+  "inherits": "Anycubic PETG @Anycubic Kobra S1 0.4 nozzle",
+  "is_custom_defined": "0",
+  "name": "Anycubic PETG @Anycubic Kobra S1 0.4 nozzle - Calibrate",
+  "nozzle_temperature": [
+    "243"
+  ],
+  "nozzle_temperature_initial_layer": [
+    "245"
+  ],
+  "version": "1.3.2511.10",
+  "type": "filament"
+}

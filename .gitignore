@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# OpenCode local dependencies
+.opencode/node_modules/
+.opencode/package.json
+.opencode/package-lock.json
+.opencode/bun.lock
+
+# Generated slicer outputs (regenerate with AnycubicSlicerNext)
+*.gcode
+*.gcode.metadata
+*.gcode.3mf
+*.bak
