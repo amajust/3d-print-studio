@@ -1,17 +1,21 @@
 // Stackable enclosure for Nintendo Wii U AC adapter (WUP-002, brick ~170x66x40 mm)
+//
+// PARAMETRIK: ubah nilai di bagian "Primary" di bawah, atau override dari CLI:
+//   openscad --backend=manifold -D cav_l=220 -D cav_w=95 -D cav_h=60 -o box.stl box.scad
+// Semua turunan (shell, lid, lip, rail, groove, ventilasi, slot kabel) ikut menyesuaikan.
 
-cav_l = 180;
-cav_w = 75;
-cav_h = 50;
+// ---- Primary: rongga dalam (mm) ----
+cav_l = 180;   // panjang dalam (X)
+cav_w = 75;    // lebar dalam (Y)
+cav_h = 50;    // tinggi dalam (Z)
 
+// ---- Shell ----
 wall = 2.5;
 floor_t = 2.5;
-out_l = cav_l + 2 * wall;
-out_w = cav_w + 2 * wall;
-box_h = cav_h + floor_t;
 corner_r = 5;
 cav_r = 3;
-// cable exit: round hole in end wall + floor slot connecting to it.
+
+// ---- Cable exit ----
 // Type C plug stands vertical, pins down: its LENGTH (35.3) runs along X toward
 // the wall, its THICKNESS (13.7) fits the narrow slot width; it drops out through
 // the floor slot (length fits the long slot direction).
@@ -19,20 +23,56 @@ cable_d = 26;       // round hole in end wall, tangent to floor
 floor_slot_x = 40;  // along box length: plug long side 35.3 + clearance
 floor_slot_y = 16;  // across box width: plug THICKNESS 13.7 + clearance
 
-rail_y = [-30, 0, 30];
-rail_len = 178;
+// ---- Stacking rails (3 rails; posisi & panjang diturunkan dari ukuran box) ----
+rail_margin_x = 3.5;    // inset ujung rail dari dinding luar (tiap sisi)
 rail_h = 3;
 rail_top_w = 18;
 rail_bot_w = 15;
+rail_edge_gap = 1;      // jarak tepi atas rail luar ke dinding luar
+stack_clear = 0.4;      // total clearance lebar groove terhadap rail_top_w
+stack_end_clear = 0.2;  // total clearance panjang groove terhadap rail_len
+groove_depth = 3.6;     // rail_h + 0.6 vertical clearance
 
+// ---- Lid ----
 lid_t = 6;
 lip_h = 5;
 lip_wall = 2;
 lip_clear = 0.25;
-stack_clear = 0.4;
-groove_depth = 3.6;
+
+// ---- Ventilation ----
+vent_pitch = 20;            // target pitch horizontal slot di dinding panjang
+vent_end_margin = 22.5;     // jarak pusat slot terdekat dari dinding ujung luar
+vent_z_base = 27;           // pusat tinggi slot pada cav_h default (50)
+vent_w = 4;
+vent_h = 30;
+lid_vent_end_margin = 42.5; // jarak ujung slot lid dari dinding ujung luar
+lid_vent_w = 4;
+
+// ---- Derived ----
+out_l = cav_l + 2 * wall;
+out_w = cav_w + 2 * wall;
+box_h = cav_h + floor_t;
 plate_l = out_l + 2 * wall;
 plate_w = out_w + 2 * wall;
+
+rail_len = out_l - 2 * rail_margin_x;
+rail_outer_y = out_w / 2 - rail_top_w / 2 - rail_edge_gap;
+rail_y = [-rail_outer_y, 0, rail_outer_y];
+center_rail_len = out_l - 2 * floor_slot_x;
+
+vent_span = out_l - 2 * vent_end_margin;
+vent_n = max(1, floor(vent_span / vent_pitch + 1e-9) + 1);
+vent_xs = [for (i = [0 : vent_n - 1]) vent_n == 1 ? 0 : -vent_span / 2 + i * vent_span / (vent_n - 1)];
+vent_z = vent_z_base + (cav_h - 50) / 2;
+
+lid_vent_len = max(20, out_l - 2 * lid_vent_end_margin);
+lid_vent_ys = [-rail_outer_y / 2, rail_outer_y / 2];
+
+// Guardrails: batas aman agar 3 rail, groove, ventilasi, dan slot kabel tetap valid.
+assert(cav_w >= 68, "cav_w terlalu kecil: minimal 68 mm (3 rail + vent lid muat)");
+assert(cav_l >= 120, "cav_l terlalu pendek: minimal 120 mm (slot kabel + rail tengah)");
+assert(cav_h >= 40, "cav_h terlalu rendah: minimal 40 mm (vent samping 30 mm muat)");
+assert(groove_depth > rail_h, "groove_depth harus lebih besar dari rail_h");
 
 module rrect(l, w, h, r) {
     hull()
@@ -87,13 +127,13 @@ module box() {
         union() {
             rrect(out_l, out_w, box_h, corner_r);
             // outer rails intact; center rail ends flush at floor slots (no thin fins)
-            for (y = [-30, 30]) translate([0, y, 0]) rail(rail_len);
-            translate([0, 0, 0]) rail(out_l - 2 * floor_slot_x);
+            for (y = [-rail_outer_y, rail_outer_y]) translate([0, y, 0]) rail(rail_len);
+            translate([0, 0, 0]) rail(center_rail_len);
         }
         translate([0, 0, floor_t]) rrect(cav_l, cav_w, box_h, cav_r);
-        for (x = [-70 : 20 : 70])
-            translate([x, 0, 27]) rotate([90, 0, 0])
-                linear_extrude(height = out_w + 2, center = true) vslot(30, 4);
+        for (x = vent_xs)
+            translate([x, 0, vent_z]) rotate([90, 0, 0])
+                linear_extrude(height = out_w + 2, center = true) vslot(vent_h, vent_w);
         floor_slots();
         cable_hole(cable_d);
     }
@@ -112,10 +152,10 @@ module lid() {
                 }
         }
         for (y = rail_y)
-            translate([-rail_len/2 - 0.2, y - (rail_top_w + stack_clear)/2, lid_t - groove_depth])
-                cube([rail_len + 0.4, rail_top_w + stack_clear, groove_depth + 1]);
-        for (y = [-15, 15])
-            translate([0, y, -1]) linear_extrude(height = lid_t + 2) hslot(100, 4);
+            translate([-rail_len/2 - stack_end_clear, y - (rail_top_w + stack_clear)/2, lid_t - groove_depth])
+                cube([rail_len + 2*stack_end_clear, rail_top_w + stack_clear, groove_depth + 1]);
+        for (y = lid_vent_ys)
+            translate([0, y, -1]) linear_extrude(height = lid_t + 2) hslot(lid_vent_len, lid_vent_w);
     }
 }
 
@@ -126,5 +166,6 @@ module closed_box() {
 
 module stack() {
     closed_box();
-    translate([0, 0, box_h + lid_t - groove_depth + rail_h]) box();
+    // box bawah: plate atas di z = box_h + lid_t; rail atas masuk groove (clearance 0.6)
+    translate([0, 0, box_h + lid_t]) box();
 }

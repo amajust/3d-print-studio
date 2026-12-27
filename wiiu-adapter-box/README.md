@@ -33,6 +33,40 @@ rails on the base and matching grooves in the lid.
 - Lid lip friction-fit clearance 0.25 mm/side; PETG snap-fit reference 0.22 mm.
 - No logo/label on the box.
 
+## Parametric resize
+
+All dimensions are derived in `lib.scad` from three primary cavity values:
+
+```scad
+cav_l = 180;   // panjang dalam (X)
+cav_w = 75;    // lebar dalam (Y)
+cav_h = 50;    // tinggi dalam (Z)
+```
+
+Changing them automatically updates the outer shell, lid plate + lip, lid grooves,
+rail length/positions (3 rails), vents, floor cable slots, and stacked height —
+so the box stays **stackable with another copy of the same variant**.
+
+Edit the values at the top of `lib.scad`, or override them from the command line:
+
+```bash
+# contoh: diperpanjang 40 mm
+openscad --backend=manifold -D cav_l=220 -o box.stl box.scad
+openscad --backend=manifold -D cav_l=220 -o lid.stl lid.scad
+
+# contoh: diperlebar 25 mm + lebih tinggi 10 mm
+openscad --backend=manifold -D cav_w=100 -D cav_h=60 -o box.stl box.scad
+openscad --backend=manifold -D cav_w=100 -D cav_h=60 -o lid.stl lid.scad
+```
+
+Notes:
+- Valid range: `cav_l >= 120`, `cav_w >= 68`, `cav_h >= 40` (checked by `assert`).
+- Different-size variants are separate designs: stack only identical variants
+  (rail/groove positions are derived from width, rail length from length).
+- Bed limit: footprint grows with cavity; lid plate = `(cav_l + 4*wall) × (cav_w + 4*wall)`
+  (default 190 × 85 mm). Keep both parts within the 250 × 250 mm bed.
+- After resizing, re-slice for the new footprint (weight/time changes with size).
+
 ## Print settings (Anycubic Kobra S1 0.4 + ACE Pro)
 
 **Recommended — clear / translucent PETG** (`slice/final-v13-clear/`):
