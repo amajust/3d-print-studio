@@ -1,5 +1,7 @@
 # Wii U Adapter Box — stackable enclosure (v13)
 
+**Published on Printables:** [Stackable Wii U Adapter Box (WUP-002) — parametric, no supports](https://www.printables.com/model/1983003-stackable-wii-u-adapter-box-wup-002-parametric-no)
+
 Stackable storage box for the **Nintendo Wii U AC adapter (WUP-002)**, sized to
 keep the fixed cable plugged in. Prints without supports; stackable via three
 rails on the base and matching grooves in the lid.

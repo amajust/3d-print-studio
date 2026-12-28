@@ -33,6 +33,8 @@ scripts/             Shared render helper (render_3d.sh)
 
 ## Models
 
+Published on Printables: [Stackable Wii U Adapter Box (WUP-002) — parametric, no supports](https://www.printables.com/model/1983003-stackable-wii-u-adapter-box-wup-002-parametric-no)
+
 | Folder | Description | Recommended print |
 |---|---|---|
 | [`wiiu-adapter-box/`](wiiu-adapter-box) | Stackable enclosure for the Nintendo Wii U AC adapter (WUP-002, brick ~170×66×40 mm). Round Ø26 cable exit in the end wall + connecting 40×16 mm floor slot so the fixed Type-C plug (35.3×13.7 mm, pins down) slides straight out. Three trapezoidal stacking rails on the base + matching grooves in the lid. No logo/label. | **PETG (clear/translucent)**, no supports. See [`wiiu-adapter-box/slice/final-v13-clear/`](wiiu-adapter-box/slice/final-v13-clear) — box + lid on one plate, 203 layers, ~206.9 g, ~9h21m |
